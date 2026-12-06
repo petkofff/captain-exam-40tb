@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b2545">
+  <title>Изпит – Водач на кораб до 40 БТ</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚓</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home" title="Начало">
+      <span class="brand-mark" aria-hidden="true">⚓</span>
+      <span class="brand-text">Водач на кораб <b>до 40 БТ</b></span>
+    </a>
+    <div class="topbar-slot" id="topbar-slot"></div>
+  </header>
+
+  <main id="app" tabindex="-1"></main>
+
+  <div class="lightbox" id="lightbox" hidden>
+    <img alt="Увеличена картинка">
+  </div>
+
+  <div class="modal-backdrop" id="modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h2 id="modal-title"></h2>
+      <p id="modal-text"></p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="modal-cancel">Отказ</button>
+        <button class="btn btn-primary" id="modal-ok">Да</button>
+      </div>
+    </div>
+  </div>
+
+  <noscript>Тази страница изисква JavaScript.</noscript>
+  <script src="data/questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
