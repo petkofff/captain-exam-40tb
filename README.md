@@ -18,6 +18,9 @@
 Папката `site/` е изцяло статична – качете съдържанието ѝ на GitHub Pages, Netlify,
 Cloudflare Pages или произволен уеб сървър. Нищо не трябва да се билдва.
 
+GitHub Pages се обновява автоматично при всеки push в `master`, който променя `site/`
+(`.github/workflows/pages.yml`). Еднократно: Settings → Pages → Source: **GitHub Actions**.
+
 ## Обновяване на въпросите
 
 Данните (`site/data/questions.js` и `site/img/`) са генерирани от PDF-а.
