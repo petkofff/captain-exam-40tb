@@ -221,6 +221,18 @@
     keyHandler(e);
   });
 
+  /* Decorative depth contours and soundings for the home "chart" header. */
+  function chartArtSVG() {
+    const soundings = [[612, 46, "7"], [700, 118, "12"], [540, 150, "5₄"], [820, 60, "18"], [905, 160, "23"], [760, 200, "15"]];
+    return `<svg class="chart-art" viewBox="0 0 1000 260" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">
+      <path d="M470 260 C520 190 560 150 640 140 S780 90 1000 70" />
+      <path d="M560 260 C610 210 660 190 730 180 S860 140 1000 130" />
+      <path d="M660 260 C700 235 760 225 830 220 S930 200 1000 195" />
+      <path class="deep" d="M380 0 C430 40 520 60 600 30 S760 -10 820 0" />
+      ${soundings.map(([x, y, t]) => `<text x="${x}" y="${y}">${t}</text>`).join("")}
+    </svg>`;
+  }
+
   /* ----- home ----- */
   function viewHome() {
     const history = store.get("history", []);
@@ -230,26 +242,18 @@
     const pct = Math.round((seen / QUESTIONS.length) * 100);
     const remaining = examActive() ? fmtTime(exam.end - Date.now()) : "";
 
+    const answeredNow = examActive() ? exam.ans.filter((a) => a !== null).length : 0;
+    const quarter = Math.round(QUESTIONS.length / 4);
     app.innerHTML = `
-      <section class="hero">
-        <p class="eyebrow">Тренажор за изпита за правоспособност</p>
-        <h1>Водач на кораб до&nbsp;40&nbsp;БТ</h1>
-        <p class="hero-rules">
-          <span><b>${EXAM_SIZE}</b> случайни въпроса</span>
-          <span><b>${EXAM_MINUTES}</b> минути</span>
-          <span>до <b>${MAX_MISTAKES}</b> грешки за успех</span>
-        </p>
-      </section>
-
-      <section class="modes">
-        <div class="mode mode-exam">
-          <div>
-            <h3>Изпит</h3>
-            <p>${examActive()
-              ? `Имате започнат изпит – отговорени ${exam.ans.filter((a) => a !== null).length} от ${exam.qs.length}, остават <b>${remaining}</b>.`
-              : `Точно като истинския: ${EXAM_SIZE} въпроса от общо ${QUESTIONS.length}, таймер ${EXAM_MINUTES} минути. Резултатът се вижда след предаване.`}</p>
-          </div>
-          <div class="mode-actions">
+      <section class="chart">
+        ${chartArtSVG()}
+        <div class="chart-body">
+          <h1>Изпит за водач на кораб до&nbsp;40&nbsp;БТ</h1>
+          <p class="chart-rules">${EXAM_SIZE} случайни въпроса от ${QUESTIONS.length}, ${EXAM_MINUTES} минути, до ${MAX_MISTAKES} грешки за успех.</p>
+          ${examActive()
+            ? `<p class="chart-status">Имате започнат изпит: отговорени ${answeredNow} от ${exam.qs.length}, остават <b>${remaining}</b>.</p>`
+            : ""}
+          <div class="chart-actions">
             ${examActive()
               ? `<a class="btn btn-primary" href="#exam">Продължи изпита</a>
                  <button class="btn btn-ghost" id="restart-exam">Започни нов</button>`
@@ -257,38 +261,39 @@
                  ${exam && exam.done ? `<a class="btn btn-ghost" href="#results">Последен резултат</a>` : ""}`}
           </div>
         </div>
-
-        <a class="mode" href="#practice">
-          <h3>Упражнение</h3>
-          <p>Без таймер. Веднага виждате дали отговорът е верен. Първо идват въпросите, които още не сте виждали.</p>
-          <span class="mode-foot">Видени: ${seen} от ${QUESTIONS.length}</span>
-        </a>
-
-        <a class="mode ${mistakes ? "" : "mode-muted"}" href="#mistakes">
-          <h3>Моите грешки</h3>
-          <p>Въпросите, на които последният ви отговор е грешен. Верен отговор ги маха от списъка.</p>
-          <span class="mode-foot">${mistakes ? `<b class="badge badge-red">${mistakes}</b> за преговор` : "Няма грешки за преговор"}</span>
-        </a>
-
-        <a class="mode" href="#browse">
-          <h3>Всички въпроси</h3>
-          <p>Разгледайте и търсете във всички ${QUESTIONS.length} въпроса с верните отговори.</p>
-          <span class="mode-foot">${QUESTIONS.filter((q) => q.img).length} въпроса с картинка</span>
-        </a>
+        <div class="course" role="progressbar" aria-valuenow="${seen}" aria-valuemin="0" aria-valuemax="${QUESTIONS.length}"
+             aria-label="Видени въпроси: ${seen} от ${QUESTIONS.length}">
+          <div class="course-track">
+            <span class="course-made" style="width:${pct}%"></span>
+            ${[1, 2, 3, 4].map((k) => `<i class="wp ${seen >= quarter * k ? "wp-done" : ""}" style="left:${k * 25}%"></i>`).join("")}
+            <span class="vessel" style="left:${pct}%" aria-hidden="true"></span>
+          </div>
+          <p class="course-label">Видени ${seen} от ${QUESTIONS.length} въпроса</p>
+        </div>
       </section>
 
+      <nav class="routes" aria-label="Режими">
+        <a class="route" href="#practice">
+          <h2>Упражнение</h2>
+          <p>Без таймер. Веднага виждате дали отговорът е верен. Първо идват въпросите, които още не сте виждали.</p>
+          <span class="route-meta">${seen} от ${QUESTIONS.length} видени</span>
+        </a>
+        <a class="route ${mistakes ? "" : "route-quiet"}" href="#mistakes">
+          <h2>Моите грешки</h2>
+          <p>Въпросите, на които последният ви отговор е грешен. Верен отговор ги маха от списъка.</p>
+          <span class="route-meta">${mistakes ? `<b class="badge badge-red">${mistakes}</b> за преговор` : "Няма грешки"}</span>
+        </a>
+        <a class="route" href="#browse">
+          <h2>Всички въпроси</h2>
+          <p>Разгледайте и търсете във всички ${QUESTIONS.length} въпроса с верните отговори.</p>
+          <span class="route-meta">${QUESTIONS.filter((q) => q.img).length} с картинка</span>
+        </a>
+      </nav>
+
       <section class="panel">
-        <h3>Напредък</h3>
-        <div class="progress-line" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
-          <span style="width:${pct}%"></span>
-        </div>
-        <div class="stat-row">
-          <div class="stat"><b>${seen}</b><span>видени въпроса</span></div>
-          <div class="stat"><b>${history.length}</b><span>изпита</span></div>
-          <div class="stat"><b>${passedCount}</b><span>успешни</span></div>
-          <div class="stat"><b>${mistakes}</b><span>за преговор</span></div>
-        </div>
+        <h2>Изпити</h2>
         ${history.length ? `
+          <p class="panel-sub">${history.length} ${history.length === 1 ? "изпит" : "изпита"}, ${passedCount} ${passedCount === 1 ? "успешен" : "успешни"}.</p>
           <table class="history">
             <thead><tr><th>Дата</th><th>Верни</th><th>Грешки</th><th>Време</th><th></th></tr></thead>
             <tbody>${history.slice(0, 10).map((h) => `
@@ -300,11 +305,11 @@
                 <td><span class="badge ${h.passed ? "badge-green" : "badge-red"}">${h.passed ? "Издържан" : "Неиздържан"}</span></td>
               </tr>`).join("")}
             </tbody>
-          </table>` : ""}
+          </table>` : `<p class="panel-sub">Още нямате направени изпити. Резултатите ще се записват тук.</p>`}
       </section>
 
       <section class="panel settings">
-        <h3>Настройки</h3>
+        <h2>Настройки</h2>
         <label class="switch">
           <input type="checkbox" id="opt-shuffle" ${settings.shuffle ? "checked" : ""}>
           <span>Разбъркване на отговорите <small>В оригинала верният отговор е най-често „А“.</small></span>
@@ -526,7 +531,7 @@
           order: x.o, chosen: exam.ans[i], reveal: true, interactive: false, lazy: true,
           label: `<span class="q-pos">Въпрос ${i + 1}</span>${status}`,
         });
-      }).join("") : `<p class="empty">Нямате грешки. Браво! ⚓</p>`;
+      }).join("") : `<p class="empty">Нямате грешки. Браво!</p>`;
     }
     app.querySelectorAll("[data-filter]").forEach((b) => b.addEventListener("click", () => { filter = b.dataset.filter; drawList(); }));
     $("#again").onclick = startExam;
@@ -601,7 +606,7 @@
       const right = answered && chosen === current.c;
       app.innerHTML = `
         <div class="practice">
-          <p class="mode-title">${isMistakes ? "Моите грешки" : "Упражнение"}</p>
+          <h1 class="mode-title">${isMistakes ? "Моите грешки" : "Упражнение"}</h1>
           ${questionCardHTML(current, { order, chosen, reveal: answered, interactive: !answered })}
           <div class="practice-foot">
             ${answered
